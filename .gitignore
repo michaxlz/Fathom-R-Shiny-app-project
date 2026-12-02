@@ -2,5 +2,5 @@
 .Rhistory
 .RData
 .Ruserdata
-.testfile
-.nauka_dane_demo
+testfile.R
+nauka_dane_demo.csv
