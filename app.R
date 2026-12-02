@@ -1,41 +1,59 @@
 library(shiny)
+library(bslib)
 
-# Define UI for application that draws a histogram
-ui <- fluidPage(theme = "Darkly",
-    # Application title
-    titlePanel("Old Faithful Geyser Data"),
+# wszystko co widzi uzytkownik
+ui <- page_sidebar(
+  theme = bs_theme(
+    version = 5,
+    bg = "#F4F5F7",
+    fg = "#1C1C1E",
+    primary = "#2C3E50"
+  ),
+  # panel boczny i jego zawartosc
+  sidebar = sidebar(
+    width = 240,
+    bg = "#EAECEF",
+    title = "Fathom",
+    open = "always",
+    resizable = F,
+    padding = "12px",
     
-    # Sidebar with a slider input for number of bins 
-    sidebarLayout(
-        sidebarPanel(
-            sliderInput("bins",
-                        "Number of bins:",
-                        min = 1,
-                        max = 50,
-                        value = 30)
-        ),
-
-        # Show a plot of the generated distribution
-        mainPanel(
-           plotOutput("distPlot")
-        )
+    # zakladki
+    navset_pill_list(
+      id = "menu_boczne",
+      widths = c(12,12),
+      well = T,
+      nav_panel(title = "Panel Główny", value = "widok_panel"),
+      nav_panel(title = "Moje przedmioty", value = "widok_przedmioty"),
+      nav_panel(title = "Tabela danych", value = "widok_tabela")
+    ),
+    hr(),
+    fileInput(
+      inputId = "plik_dane",
+      label = "Wybierz plik CSV",
+      multiple = F,
+      accept = ".csv",
+      buttonLabel = "Przeglądaj...",
+      #width = '360px',
+      placeholder = "Nie wybrano pliku"
     )
+    
+  ),
+  # tabela podgladu
+  tableOutput(outputId = "tabela")
+  
 )
 
-# Define server logic required to draw a histogram
-server <- function(input, output) {
-
-    output$distPlot <- renderPlot({
-        # generate bins based on input$bins from ui.R
-        x    <- faithful[, 2]
-        bins <- seq(min(x), max(x), length.out = input$bins + 1)
-
-        # draw the histogram with the specified number of bins
-        hist(x, breaks = bins, col = 'darkgray', border = 'white',
-             xlab = 'Waiting time to next eruption (in mins)',
-             main = 'Histogram of waiting times')
-    })
+# tutaj kod w R dzialacy w tle apliakcji
+server <- function(input, output, session) {
+  dane <- reactive({
+    req(input$plik_dane)
+    read.csv(input$plik_dane$datapath)
+  })
+  output$tabela <- renderTable({
+    head(dane(), 10)
+  })
 }
 
-# Run the application 
-shinyApp(ui = ui, server = server)
+# uruchomienie aplikacji, zlaczenie ui i server
+shinyApp(ui, server)
